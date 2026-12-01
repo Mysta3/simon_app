@@ -1,0 +1,222 @@
+/* Which color a lit element shows */
+[data-color='black'],
+[data-lit='black'] {
+  --base: var(--pad-black);
+  --shade: var(--pad-black-shade);
+  --lit: var(--pad-black-lit);
+}
+
+[data-color='green'],
+[data-lit='green'] {
+  --base: var(--pad-green);
+  --shade: var(--pad-green-shade);
+  --lit: var(--pad-green-lit);
+}
+
+[data-color='orange'],
+[data-lit='orange'] {
+  --base: var(--pad-orange);
+  --shade: var(--pad-orange-shade);
+  --lit: var(--pad-orange-lit);
+}
+
+[data-color='purple'],
+[data-lit='purple'] {
+  --base: var(--pad-purple);
+  --shade: var(--pad-purple-shade);
+  --lit: var(--pad-purple-lit);
+}
+
+/* HUD */
+.hud {
+  display: flex;
+  gap: var(--space-5);
+  justify-content: center;
+}
+
+.hud-item {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.hud-value {
+  color: var(--nes-warning);
+}
+
+.status {
+  min-height: 2em;
+  margin: var(--space-2) 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+[data-state='awaitingInput'] .status {
+  color: var(--nes-success);
+}
+
+/* The pokeball "cube" that plays the sequence */
+.cube.nes-container {
+  width: min(32vw, 20dvh, 168px);
+  aspect-ratio: 1;
+  margin: var(--space-2) auto var(--space-3);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background-color: var(--surface);
+  animation: drop-in 0.8s steps(6) both;
+}
+
+.cube[data-lit] {
+  background-color: var(--lit);
+  /* hard, stepped rings instead of a soft blur */
+  box-shadow:
+    0 0 0 6px var(--lit),
+    0 0 0 12px var(--bg),
+    0 0 0 18px var(--lit);
+}
+
+/* Color pad */
+.pad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: min(88vw, 52dvh, 432px);
+  aspect-ratio: 1;
+}
+
+.pad-btn.nes-btn {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  color: var(--text);
+  background-color: var(--base);
+  font-size: clamp(0.625rem, 2.8vw, 1rem);
+  text-shadow: 2px 2px 0 #000;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pad-btn.nes-btn::after {
+  box-shadow: inset -6px -6px var(--shade);
+}
+
+.pad-btn.nes-btn:hover {
+  color: var(--text);
+  background-color: var(--base);
+}
+
+.pad-btn.nes-btn:hover::after {
+  box-shadow: inset -8px -8px var(--shade);
+}
+
+.pad-btn.nes-btn[data-lit] {
+  color: var(--ink);
+  background-color: var(--lit);
+  text-shadow: none;
+  box-shadow:
+    0 0 0 4px var(--lit),
+    0 0 0 8px var(--bg);
+}
+
+.pad-btn.nes-btn[data-lit]::after {
+  box-shadow: inset 4px 4px var(--shade);
+}
+
+/* Not the player's turn: dim the pad, keep it focusable */
+.pad[aria-disabled='true'] .pad-btn.nes-btn {
+  cursor: not-allowed;
+  filter: saturate(0.55) brightness(0.75);
+}
+
+/* NES.css green and blue buttons use white text, which fails WCAG AA
+   contrast. Dark text on the same fills passes (8:1 and 5:1). */
+.nes-btn.is-success,
+.nes-btn.is-success:hover,
+.nes-btn.is-primary,
+.nes-btn.is-primary:hover {
+  color: var(--ink);
+}
+
+/* Controls */
+.controls .nes-btn {
+  min-height: 48px;
+  font-size: 0.875rem;
+}
+
+/* Dialogs */
+.nes-dialog {
+  max-width: min(92vw, 520px);
+  color: var(--text);
+}
+
+.nes-dialog::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
+
+.dialog-title {
+  margin: 0 0 var(--space-4);
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.dialog-text {
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.dialog-text li {
+  margin-bottom: var(--space-2);
+}
+
+.dialog-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.dialog-menu .nes-btn {
+  min-height: 48px;
+}
+
+@keyframes drop-in {
+  0% {
+    transform: translateY(-24px);
+  }
+
+  60% {
+    transform: translateY(8px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Square bullets read as pixels and stay visible on the dark dialog */
+.dialog-list {
+  list-style: square;
+  padding-left: 1.5em;
+}
+
+.dialog-list li::marker {
+  color: var(--nes-warning);
+}
+
+/* Short phones (older or landscape-ish): tighten so the whole pad fits */
+@media (max-height: 700px) and (max-width: 879px) {
+  .cube.nes-container {
+    width: min(28vw, 15dvh);
+    margin-bottom: var(--space-2);
+  }
+
+  .pad {
+    width: min(88vw, 38dvh);
+    gap: var(--space-2);
+  }
+}

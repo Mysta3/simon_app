@@ -1,0 +1,112 @@
+.site-header {
+  background: #000;
+  border-bottom: 4px solid var(--muted);
+  padding: var(--space-3) var(--space-2);
+  overflow: hidden;
+}
+
+.title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: clamp(1rem, 5.5vw, 2.5rem);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.title .nes-ash {
+  flex: none;
+  animation: ash-run 1.2s steps(8) 0.3s both;
+}
+
+.layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+  /* Phones: Start sits right under the pokeball so it's visible without scrolling */
+  grid-template-areas:
+    'stage'
+    'controls'
+    'pad';
+  justify-items: center;
+  align-content: start;
+}
+
+.stage {
+  grid-area: stage;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pad-area {
+  grid-area: pad;
+}
+
+.controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.site-footer {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.site-footer a {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop and landscape tablets: status and pokeball beside the pad */
+@media (min-width: 880px) and (min-height: 600px) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'stage pad'
+      'controls pad';
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-6);
+  }
+
+  .stage {
+    align-self: end;
+  }
+
+  .controls {
+    align-self: start;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 879px) {
+  .site-header {
+    padding: var(--space-2);
+  }
+}
+
+@keyframes ash-run {
+  from {
+    transform: translateX(-60vw);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
