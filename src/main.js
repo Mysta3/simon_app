@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/game.css';
 
+import { installDefaultPolicy } from './trusted-types.js';
 import { createGame } from './game.js';
 import { createAudio } from './audio.js';
 import { createStorage } from './storage.js';
@@ -16,6 +17,9 @@ import {
   initInstallButton,
   shouldShowIOSInstallHint,
 } from './pwa.js';
+
+// Must run before anything touches a Trusted Types sink (service worker registration)
+installDefaultPolicy();
 
 const ui = initUI(createGame(), createAudio(), createStorage());
 
