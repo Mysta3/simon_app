@@ -4,7 +4,14 @@
 game-logic:
   - changed-files:
       - any-glob-to-any-file:
-          ['src/game*.js', 'src/main.js', 'src/ui*.js', 'src/random.js']
+          [
+            'src/game*.js',
+            'src/main.js',
+            'src/ui*.js',
+            'src/random.js',
+            'src/audio.js',
+            'src/storage.js',
+          ]
 
 styles:
   - changed-files:
@@ -13,7 +20,12 @@ styles:
 pwa:
   - changed-files:
       - any-glob-to-any-file:
-          ['manifest.webmanifest', 'sw.js', 'src/sw*.js', 'public/icons/**']
+          [
+            'src/pwa.js',
+            'vite.config.js',
+            'public/icons/**',
+            'public/screenshots/**',
+          ]
 
 assets:
   - changed-files:

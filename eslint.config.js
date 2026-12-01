@@ -13,7 +13,6 @@ export default [
       sourceType: 'module',
       globals: {
         ...globals.browser,
-        Howl: 'readonly', // loaded from Howler until Phase 4 bundles it
       },
     },
     rules: {

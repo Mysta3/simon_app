@@ -1,0 +1,117 @@
+// All sound in the game. Tones are generated as square waves, the way the
+// NES pulse channels sound, so there are no audio files to license for them.
+
+/** Pitches modeled on the classic Simon spread, low to high (Hz). */
+const TONES = new Map([
+  ['black', 209],
+  ['purple', 252],
+  ['orange', 310],
+  ['green', 415.3],
+]);
+
+/** Start jingle: a quick C major arpeggio (frequency Hz, seconds). */
+export const JINGLE = Object.freeze([
+  [523.25, 0.08],
+  [659.25, 0.08],
+  [783.99, 0.08],
+  [1046.5, 0.2],
+]);
+
+const SAMPLES = Object.freeze([
+  ['roundClear', 'round-clear.mp3'],
+  ['gameOver', 'game-over.mp3'],
+]);
+
+const VOLUME = 0.2;
+
+export function toneFrequency(color) {
+  return TONES.get(color) ?? null;
+}
+
+/**
+ * Creates the game's audio. Nothing plays until unlock() runs inside a user
+ * gesture (browsers block audio before that), so call it from a tap or click.
+ */
+export function createAudio({ baseUrl = import.meta.env.BASE_URL } = {}) {
+  let ctx = null;
+  let master = null;
+  let muted = false;
+  const buffers = new Map();
+
+  async function loadSamples() {
+    for (const [name, file] of SAMPLES) {
+      try {
+        const response = await fetch(`${baseUrl}sounds/${file}`);
+        if (!response.ok) continue;
+        const data = await response.arrayBuffer();
+        buffers.set(name, await ctx.decodeAudioData(data));
+      } catch {
+        // A missing sample only means silence for that moment.
+      }
+    }
+  }
+
+  function unlock() {
+    if (!ctx) {
+      const AudioCtx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+      if (!AudioCtx) return false;
+      ctx = new AudioCtx();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : VOLUME;
+      master.connect(ctx.destination);
+      loadSamples();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+
+  function beep(frequency, seconds, delay = 0) {
+    if (!ctx || muted) return;
+    const start = ctx.currentTime + delay;
+    const end = start + seconds;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = frequency;
+    // short fade in and out so notes don't click
+    env.gain.setValueAtTime(0, start);
+    env.gain.linearRampToValueAtTime(1, start + 0.01);
+    env.gain.setValueAtTime(1, Math.max(start + 0.01, end - 0.03));
+    env.gain.linearRampToValueAtTime(0, end);
+    osc.connect(env).connect(master);
+    osc.start(start);
+    osc.stop(end + 0.02);
+  }
+
+  function sample(name) {
+    if (!ctx || muted) return;
+    const buffer = buffers.get(name);
+    if (!buffer) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(master);
+    source.start();
+  }
+
+  return Object.freeze({
+    unlock,
+    tone(color, ms = 300) {
+      const frequency = toneFrequency(color);
+      if (frequency) beep(frequency, ms / 1000);
+    },
+    intro() {
+      let delay = 0;
+      for (const [frequency, seconds] of JINGLE) {
+        beep(frequency, seconds, delay);
+        delay += seconds + 0.02;
+      }
+    },
+    roundClear: () => sample('roundClear'),
+    gameOver: () => sample('gameOver'),
+    setMuted(value) {
+      muted = value === true;
+      if (master) master.gain.value = muted ? 0 : VOLUME;
+    },
+    isMuted: () => muted,
+  });
+}
