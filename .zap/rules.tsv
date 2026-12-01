@@ -1,0 +1,4 @@
+# zap-baseline rule configuration file
+# One rule per line: <rule id> TAB <IGNORE|INFO|WARN|FAIL> TAB <reason>
+# Unlisted rules use ZAP's default (WARN). Every IGNORE must point to an
+# accepted risk in SECURITY.md. Filled in after triaging the first scan.

@@ -33,7 +33,8 @@ assets:
 
 tests:
   - changed-files:
-      - any-glob-to-any-file: ['tests/**', 'e2e/**']
+      - any-glob-to-any-file:
+          ['tests/**', 'e2e/**', 'playwright.config.js', 'lighthouserc.json']
 
 ci:
   - changed-files:
@@ -57,4 +58,6 @@ security:
             'src/trusted-types.js',
             '.github/workflows/codeql.yml',
             '.github/workflows/dependency-review.yml',
+            '.github/workflows/zap.yml',
+            '.zap/**',
           ]
