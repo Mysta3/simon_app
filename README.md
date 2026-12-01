@@ -114,6 +114,10 @@ Opening `index.html` straight from your file system no longer works, because the
 | `npm test`        | Vitest unit tests                  |
 | `npm run check`   | Everything CI runs, in one command |
 
+## Security
+
+The game is built and shipped following a secure development lifecycle: a strict Content Security Policy with Trusted Types, no third-party code at runtime, pinned dependencies and Actions, and CodeQL, Dependency Review and `npm audit` on every pull request. See [SECURITY.md](SECURITY.md) for the full list of controls, accepted risks, and how to report a vulnerability. Asset licenses are in [CREDITS.md](CREDITS.md).
+
 ## Conclusion
 
 Thank you to all who helped answer questions & provided guidance.
