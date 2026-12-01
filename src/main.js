@@ -35,3 +35,10 @@ initServiceWorker({
     });
   },
 });
+
+// Let players know the game keeps working without a connection
+const OFFLINE_MESSAGE = "You're offline. The game still works.";
+window.addEventListener('offline', () => {
+  ui.showToast(OFFLINE_MESSAGE, { hideAfterMs: 5000 });
+});
+if (!navigator.onLine) ui.showToast(OFFLINE_MESSAGE, { hideAfterMs: 5000 });
