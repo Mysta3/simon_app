@@ -87,12 +87,32 @@ Players that enjoy a game of memorization & patterns who may want to put their s
 
 ## Getting Started
 
-1. Fork this Repo.
-2. Clone repo to local machine.
-3. Open index.html file within a browser.
+Play it live: https://mysta3.github.io/simon_app/
+
+### Run it locally
+
+Requires Node.js 22 or newer.
+
+1. Clone this repo.
+2. `npm install`
+3. `npm run dev`, then open the local URL it prints (it ends in `/simon_app/`).
 4. Press Instructions to show before you start.
 5. Press Start.
 6. Game Over? Press Start again to restart game.
+
+Opening `index.html` straight from your file system no longer works, because the game script now loads as a module through the dev server.
+
+### Useful scripts
+
+| Command           | What it does                       |
+| ----------------- | ---------------------------------- |
+| `npm run dev`     | Local dev server with hot reload   |
+| `npm run build`   | Production build into `dist/`      |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint`    | ESLint (with security rules)       |
+| `npm run format`  | Prettier formatting                |
+| `npm test`        | Vitest unit tests                  |
+| `npm run check`   | Everything CI runs, in one command |
 
 ## Conclusion
 
@@ -100,7 +120,7 @@ Thank you to all who helped answer questions & provided guidance.
 
 ### References
 
-- Main Repo: https://github.com/Mysta3/simon_app/tree/master/simon_app
+- Main Repo: https://github.com/Mysta3/simon_app
 - NESS.css framework: https://nostalgic-css.github.io/NES.css/
 - Comparing Arrays: https://www.geeksforgeeks.org/how-to-compare-two-arrays-in-javascript/
 - Randomizing an array's index: https://medium.com/@fyoiza/how-to-randomize-an-array-in-javascript-8505942e452

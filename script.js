@@ -24,18 +24,18 @@ gameOverPanel.addEventListener('click', reloadPage);
 //HOWLERJS FOR AUDIO
 setTimeout(() => {
   new Howl({
-    src: ['sounds/piston-3.mp3']
+    src: ['sounds/piston-3.mp3'],
   }).play();
 }, 1000);
 
 //POKEBALL SOUND
 let pokeSound = new Howl({
-  src: ['sounds/pokeballSound (1).mp3']
+  src: ['sounds/pokeballSound (1).mp3'],
 });
 
 //GAMEOVER SOUND
 let gameOverSound = new Howl({
-  src: ['sounds/gameOverSound.mp3']
+  src: ['sounds/gameOverSound.mp3'],
 });
 
 //FUNCTIONS SECTION
@@ -64,7 +64,7 @@ function randomize() {
   //reference end//
 
   //initiates glow
-  computerArr.forEach(function(colorIndex, time) {
+  computerArr.forEach(function (colorIndex, time) {
     //Dan Fruth helped me with the time variable & wrapping another setTimeout function.
 
     // let color = colorIndex; //target innerText
@@ -91,14 +91,12 @@ function userInput(evt) {
   console.log(fullWord);
 
   if (hasColor) {
-    if (hasColor === hasColor) {
-      userColorPicks.push(hasColor);
-      colorDiv.classList.add(`glowEffect${fullWord}`);
+    userColorPicks.push(hasColor);
+    colorDiv.classList.add(`glowEffect${fullWord}`);
 
-      setTimeout(() => {
-        colorDiv.classList.remove(`glowEffect${fullWord}`);
-      }, 300);
-    }
+    setTimeout(() => {
+      colorDiv.classList.remove(`glowEffect${fullWord}`);
+    }, 300);
   }
   //Prevents CheckFunc from running until after user makes pics.
   if (computerArr.length === userColorPicks.length) {
