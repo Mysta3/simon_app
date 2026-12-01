@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { toneFrequency, JINGLE, createAudio } from '../src/audio.js';
+import {
+  toneFrequency,
+  JINGLE,
+  createAudio,
+  usePlaybackSession,
+} from '../src/audio.js';
 import { COLORS } from '../src/game.js';
 
 describe('audio', () => {
@@ -44,5 +49,32 @@ describe('audio', () => {
     expect(audio.isMuted()).toBe(true);
     audio.setMuted('yes');
     expect(audio.isMuted()).toBe(false);
+  });
+});
+
+describe('usePlaybackSession (iOS silent switch)', () => {
+  it('switches the audio session to playback when supported', () => {
+    const nav = { audioSession: { type: 'auto' } };
+    expect(usePlaybackSession(nav)).toBe(true);
+    expect(nav.audioSession.type).toBe('playback');
+  });
+
+  it('does nothing on browsers without audioSession', () => {
+    expect(usePlaybackSession({})).toBe(false);
+    expect(usePlaybackSession(undefined)).toBe(false);
+  });
+
+  it('never throws if the browser rejects the change', () => {
+    const nav = {
+      audioSession: {
+        get type() {
+          return 'auto';
+        },
+        set type(_v) {
+          throw new Error('not allowed');
+        },
+      },
+    };
+    expect(usePlaybackSession(nav)).toBe(false);
   });
 });

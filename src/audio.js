@@ -29,6 +29,22 @@ export function toneFrequency(color) {
 }
 
 /**
+ * iPhone and iPad mute web audio when the ring/silent switch is on silent,
+ * unless the page says it is media playback. Safari 17+ (iOS 17+) supports
+ * this; elsewhere it does nothing. The in-game Mute button stays the off switch.
+ */
+export function usePlaybackSession(nav = globalThis.navigator) {
+  try {
+    if (nav?.audioSession && nav.audioSession.type !== 'playback') {
+      nav.audioSession.type = 'playback';
+    }
+    return nav?.audioSession?.type === 'playback';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Creates the game's audio. Nothing plays until unlock() runs inside a user
  * gesture (browsers block audio before that), so call it from a tap or click.
  */
@@ -52,6 +68,7 @@ export function createAudio({ baseUrl = import.meta.env.BASE_URL } = {}) {
   }
 
   function unlock() {
+    usePlaybackSession();
     if (!ctx) {
       const AudioCtx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       if (!AudioCtx) return false;
