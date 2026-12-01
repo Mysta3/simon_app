@@ -91,14 +91,12 @@ function userInput(evt) {
   console.log(fullWord);
 
   if (hasColor) {
-    if (hasColor === hasColor) {
-      userColorPicks.push(hasColor);
-      colorDiv.classList.add(`glowEffect${fullWord}`);
+    userColorPicks.push(hasColor);
+    colorDiv.classList.add(`glowEffect${fullWord}`);
 
-      setTimeout(() => {
-        colorDiv.classList.remove(`glowEffect${fullWord}`);
-      }, 300);
-    }
+    setTimeout(() => {
+      colorDiv.classList.remove(`glowEffect${fullWord}`);
+    }, 300);
   }
   //Prevents CheckFunc from running until after user makes pics.
   if (computerArr.length === userColorPicks.length) {
