@@ -1,0 +1,39 @@
+# Labels applied by .github/workflows/label.yml (actions/labeler v7 format).
+# Each label must also exist in the repo (Issues > Labels); the action creates missing ones.
+
+game-logic:
+  - changed-files:
+      - any-glob-to-any-file: ['script.js', 'src/game*.js', 'src/ui*.js']
+
+styles:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.css']
+
+pwa:
+  - changed-files:
+      - any-glob-to-any-file:
+          ['manifest.webmanifest', 'sw.js', 'src/sw*.js', 'public/icons/**']
+
+assets:
+  - changed-files:
+      - any-glob-to-any-file: ['public/**']
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ['tests/**', 'e2e/**']
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'package-lock.json']
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md']
+
+security:
+  - changed-files:
+      - any-glob-to-any-file: ['SECURITY.md', 'eslint.config.js']
