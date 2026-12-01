@@ -2,73 +2,160 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Simon Says</title>
-    <link rel="stylesheet" href="/style.css" />
-    <!-- NESS.CSS Library -->
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/nes.css@latest/css/nes.min.css"
+    <meta
+      name="description"
+      content="Simon Says: an 8-bit memory game. Watch the pokeball, then repeat the pattern."
     />
-    <!-- Google Font -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css?family=Open+Sans|Press+Start+2P&display=swap"
-    />
+    <meta name="theme-color" content="#000000" />
 
-    <!-- Browser Icon -->
+    <!-- NES.css (bundled locally in Phase 4) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css"
+    />
+    <!-- Pixel fonts (self-hosted in Phase 4) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap"
+    />
     <link rel="icon" href="/img/SimonSays.png" />
-    <!-- HOWLER.JS CDN -->
-
-    <script
-      type="text/javascript"
-      src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.1.3/howler.js"
-    ></script>
+    <!-- Howler.js (bundled locally in Phase 3) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.1.3/howler.js"></script>
   </head>
-  <body>
-    <header>
-      <h1><i class="nes-ash"></i>SIMON SAYS</h1>
+  <body data-state="idle">
+    <header class="site-header">
+      <h1 class="title">
+        <i class="nes-ash" aria-hidden="true"></i>
+        <span>Simon Says</span>
+      </h1>
     </header>
 
-    <h2 class="nes-btn start-panel">Start Game</h2>
-    <h2 class="nes-btn is-primary is-small instructions">Instructions</h2>
+    <main class="layout">
+      <section class="stage" aria-label="Game status">
+        <div class="hud">
+          <p class="hud-item">
+            Score <span id="score" class="hud-value">0</span>
+          </p>
+          <p class="hud-item">
+            Best <span id="best" class="hud-value">0</span>
+          </p>
+        </div>
 
-    <div class="lists hide">
-      <ul class="nes-list is-disc">
-        <li>Are you looking for a challenge?</li>
-        <li>Click the Start Game.</li>
-        <li>Match the pattern that appears</li>
-        <li>Don't mess up or else it's....</li>
-        <li><span class="nes-text is-error"> GAME OVER!!</span></li>
-      </ul>
-    </div>
+        <p id="status" class="status" role="status" aria-live="polite">
+          Press Start to play
+        </p>
 
-    <h2 class="gameOver nes-btn is-error">Game Over</h2>
+        <div id="cube" class="cube nes-container is-rounded is-dark">
+          <i class="nes-pokeball" aria-hidden="true"></i>
+        </div>
+        <!-- Screen readers hear each color as the pokeball shows it -->
+        <p
+          id="sequence-announcer"
+          class="visually-hidden"
+          aria-live="polite"
+        ></p>
+      </section>
 
-    <div class="colorCube">
-      <i class="nes-pokeball"></i>
-    </div>
+      <section class="pad-area" aria-label="Color pad">
+        <div id="pad" class="pad" aria-disabled="true">
+          <button type="button" class="pad-btn nes-btn" data-color="black">
+            Black
+          </button>
+          <button type="button" class="pad-btn nes-btn" data-color="green">
+            Green
+          </button>
+          <button type="button" class="pad-btn nes-btn" data-color="orange">
+            Orange
+          </button>
+          <button type="button" class="pad-btn nes-btn" data-color="purple">
+            Purple
+          </button>
+        </div>
+      </section>
 
-    <section class="game-panel">
-      <div data-color="black" class="color black">Black</div>
-      <div data-color="green" class="color green">Green</div>
-      <div data-color="orange" class="color orange">Orange</div>
-      <div data-color="purple" class="color purple">Purple</div>
-    </section>
-    <footer>
-      <div class="nes-icons">
-        <a href="https://github.com/Mysta3" class="github" target="_blank"
-          ><i class="nes-icon github is-medium"></i
-        ></a>
-        <a
-          href="https://www.linkedin.com/in/myshawne-stallings/"
-          class="linkedin"
-          target="_blank"
-          ><i class="nes-icon linkedin is-medium"></i
-        ></a>
+      <div class="controls">
+        <button type="button" id="start" class="nes-btn is-success">
+          Start
+        </button>
+        <button type="button" id="help" class="nes-btn is-primary">
+          How to play
+        </button>
       </div>
+    </main>
+
+    <dialog
+      id="instructions"
+      class="nes-dialog is-dark is-rounded"
+      aria-labelledby="instructions-title"
+    >
+      <form method="dialog">
+        <h2 id="instructions-title" class="dialog-title">How to play</h2>
+        <ul class="dialog-text dialog-list">
+          <li>Looking for a challenge?</li>
+          <li>Press Start.</li>
+          <li>Watch the pokeball light up.</li>
+          <li>Repeat the pattern on the color pad.</li>
+          <li>Each round adds one more color.</li>
+          <li>
+            Miss one and it's
+            <span class="nes-text is-error">GAME OVER!</span>
+          </li>
+        </ul>
+        <div class="dialog-menu">
+          <button class="nes-btn is-primary" value="close" autofocus>
+            Got it
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="game-over"
+      class="nes-dialog is-dark is-rounded"
+      aria-labelledby="game-over-title"
+    >
+      <form method="dialog">
+        <h2 id="game-over-title" class="dialog-title nes-text is-error">
+          Game Over
+        </h2>
+        <p class="dialog-text">
+          Score: <span id="final-score">0</span><br />
+          Best: <span id="final-best">0</span>
+        </p>
+        <p id="new-best" class="dialog-text nes-text is-warning" hidden>
+          New best!
+        </p>
+        <div class="dialog-menu">
+          <button class="nes-btn" value="close">Close</button>
+          <button class="nes-btn is-success" value="again" autofocus>
+            Play again
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="site-footer">
+      <a
+        href="https://www.linkedin.com/in/myshawne-stallings/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Myshawne Stallings on LinkedIn (opens in a new tab)"
+        ><i class="nes-icon linkedin is-medium" aria-hidden="true"></i
+      ></a>
+      <a
+        href="https://github.com/Mysta3"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Mysta3 on GitHub (opens in a new tab)"
+        ><i class="nes-icon github is-medium" aria-hidden="true"></i
+      ></a>
     </footer>
+
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

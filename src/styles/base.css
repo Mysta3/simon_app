@@ -1,0 +1,123 @@
+/* Design tokens. Palette values come from the NES (2C02) color set so every
+   color on screen could have come from the console. */
+:root {
+  --bg: #0f0f0f;
+  --surface: #212529;
+  --ink: #212529;
+  --text: #fcfcfc;
+  --muted: #bcbcbc;
+
+  --nes-primary: #209cee;
+  --nes-success: #92cc41;
+  --nes-warning: #f7d51d;
+  --nes-error: #e76e55;
+
+  /* Pads: base fill (white text passes WCAG AA) and lit fill (dark text passes) */
+  --pad-black: #3c3c3c;
+  --pad-black-lit: #bcbcbc;
+  --pad-black-shade: #1c1c1c;
+  --pad-green: #007800;
+  --pad-green-lit: #58d854;
+  --pad-green-shade: #004000;
+  --pad-orange: #c84c0c;
+  --pad-orange-lit: #fca044;
+  --pad-orange-shade: #7c2c00;
+  --pad-purple: #6844fc;
+  --pad-purple-lit: #9878f8;
+  --pad-purple-shade: #3c1ca4;
+
+  /* 8px spacing grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  --font-read: 'Pixelify Sans', 'Press Start 2P', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  line-height: 1.5;
+}
+
+/* Subtle CRT scanlines over everything; never blocks clicks */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgb(0 0 0 / 0.14) 2px 4px
+  );
+}
+
+img,
+[class*='nes-'] {
+  image-rendering: pixelated;
+}
+
+button {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 4px solid var(--nes-warning);
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body::after {
+    display: none;
+  }
+}
