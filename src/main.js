@@ -1,21 +1,37 @@
+// Styles load in a fixed order: NES.css first, then the game's own rules.
+import 'nes.css/css/nes.min.css';
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/pixelify-sans/latin-400.css';
+import '@fontsource/pixelify-sans/latin-600.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/game.css';
+
 import { createGame } from './game.js';
+import { createAudio } from './audio.js';
+import { createStorage } from './storage.js';
 import { initUI } from './ui.js';
+import {
+  initServiceWorker,
+  initInstallButton,
+  shouldShowIOSInstallHint,
+} from './pwa.js';
 
-// Sounds still come from Howler on a CDN; Phase 3 moves them into audio.js
-// with one tone per color and unlocks audio on the first tap.
-const pokeSound = new Howl({ src: ['sounds/pokeballSound (1).mp3'] });
-const gameOverSound = new Howl({ src: ['sounds/gameOverSound.mp3'] });
+const ui = initUI(createGame(), createAudio(), createStorage());
 
-setTimeout(() => {
-  new Howl({ src: ['sounds/piston-3.mp3'] }).play();
-}, 1000);
+initInstallButton(document.getElementById('install'));
+document.getElementById('ios-install-hint').hidden =
+  !shouldShowIOSInstallHint();
 
-const game = createGame();
-
-initUI(game, {
-  tone: () => pokeSound.play(),
-  gameOver: () => gameOverSound.play(),
+initServiceWorker({
+  onOfflineReady() {
+    ui.showToast('Ready to play offline.', { hideAfterMs: 4000 });
+  },
+  onUpdateReady(applyUpdate) {
+    ui.showToast('A new version is ready.', {
+      actionLabel: 'Refresh',
+      onAction: applyUpdate,
+      dismissLabel: 'Later',
+    });
+  },
 });

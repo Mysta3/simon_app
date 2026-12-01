@@ -23,9 +23,10 @@ export function playbackTiming(round) {
 /**
  * Connects the game engine to the page.
  * @param {ReturnType<import('./game.js').createGame>} game
- * @param {{ tone: (color: string) => void, gameOver: () => void }} sounds
+ * @param {ReturnType<import('./audio.js').createAudio>} sounds
+ * @param {ReturnType<import('./storage.js').createStorage>} storage
  */
-export function initUI(game, sounds) {
+export function initUI(game, sounds, storage) {
   const el = {
     body: document.body,
     score: document.getElementById('score'),
@@ -41,7 +42,16 @@ export function initUI(game, sounds) {
     finalScore: document.getElementById('final-score'),
     finalBest: document.getElementById('final-best'),
     newBest: document.getElementById('new-best'),
+    mute: document.getElementById('mute'),
+    toast: document.getElementById('toast'),
+    toastText: document.getElementById('toast-text'),
+    toastAction: document.getElementById('toast-action'),
+    toastDismiss: document.getElementById('toast-dismiss'),
   };
+
+  const saved = storage.load();
+  game.setBest(saved.best);
+  sounds.setMuted(saved.muted);
 
   let playbackId = 0;
   let bestBeforeGame = 0;
@@ -74,7 +84,7 @@ export function initUI(game, sounds) {
     await sleep(leadIn);
     for (const color of sequence) {
       if (id !== playbackId) return;
-      sounds.tone(color);
+      sounds.tone(color, glow);
       light(el.cube, color, glow);
       el.announcer.textContent = label(color);
       await sleep(glow + gap);
@@ -86,6 +96,7 @@ export function initUI(game, sounds) {
     playbackId += 1; // cancel any playback still running
     delete el.cube.dataset.lit;
     sounds.gameOver();
+    storage.save({ best });
     if (typeof navigator.vibrate === 'function') navigator.vibrate(200);
     el.finalScore.textContent = String(score);
     el.finalBest.textContent = String(best);
@@ -99,16 +110,22 @@ export function initUI(game, sounds) {
 
   function startGame() {
     if (el.gameOver.open) el.gameOver.close();
+    sounds.unlock(); // runs inside the click, so browsers allow audio
+    sounds.intro();
     bestBeforeGame = game.getState().best;
     game.start();
   }
 
   function pressPad(button) {
     if (!button || !el.pad.contains(button)) return; // gap, border, or outside
+    sounds.unlock();
     const color = button.dataset.color;
     const { result } = game.press(color);
     if (result === 'ignored') return; // not the player's turn
-    light(button, color, 220); // per-color tap tones arrive in Phase 3
+    light(button, color, 220);
+    if (result === 'wrong') return; // the Game Over sound covers it
+    sounds.tone(color, 200);
+    if (result === 'roundComplete') setTimeout(sounds.roundClear, 180);
   }
 
   // Touch and mouse: react on pointerdown so taps feel instant on phones.
@@ -120,6 +137,51 @@ export function initUI(game, sounds) {
   // Keyboard (Enter/Space) fires click with detail 0; pointer clicks are already handled.
   el.pad.addEventListener('click', (event) => {
     if (event.detail === 0) pressPad(event.target.closest('.pad-btn'));
+  });
+
+  function renderMute() {
+    const muted = sounds.isMuted();
+    el.mute.setAttribute('aria-pressed', String(muted));
+    el.mute.querySelector('.icon-on').hidden = muted;
+    el.mute.querySelector('.icon-off').hidden = !muted;
+  }
+
+  el.mute.addEventListener('click', () => {
+    const muted = !sounds.isMuted();
+    sounds.setMuted(muted);
+    storage.save({ muted });
+    renderMute();
+  });
+
+  let toastTimer = 0;
+  let toastActionHandler = null;
+
+  /** Small non-blocking message, e.g. "Ready to play offline". */
+  function showToast(
+    text,
+    { actionLabel, onAction, dismissLabel = 'OK', hideAfterMs } = {}
+  ) {
+    clearTimeout(toastTimer);
+    el.toastText.textContent = text;
+    el.toastDismiss.textContent = dismissLabel;
+    toastActionHandler = typeof onAction === 'function' ? onAction : null;
+    el.toastAction.hidden = !toastActionHandler;
+    if (actionLabel) el.toastAction.textContent = actionLabel;
+    el.toast.hidden = false;
+    if (hideAfterMs) toastTimer = setTimeout(hideToast, hideAfterMs);
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    el.toast.hidden = true;
+    toastActionHandler = null;
+  }
+
+  el.toastDismiss.addEventListener('click', hideToast);
+  el.toastAction.addEventListener('click', () => {
+    const handler = toastActionHandler;
+    hideToast();
+    if (handler) handler();
   });
 
   el.start.addEventListener('click', startGame);
@@ -135,5 +197,7 @@ export function initUI(game, sounds) {
     if (type === 'gameOver') showGameOver(snapshot);
   });
 
+  renderMute();
   render(game.getState());
+  return Object.freeze({ showToast });
 }
