@@ -24,18 +24,18 @@ gameOverPanel.addEventListener('click', reloadPage);
 //HOWLERJS FOR AUDIO
 setTimeout(() => {
   new Howl({
-    src: ['sounds/piston-3.mp3']
+    src: ['sounds/piston-3.mp3'],
   }).play();
 }, 1000);
 
 //POKEBALL SOUND
 let pokeSound = new Howl({
-  src: ['sounds/pokeballSound (1).mp3']
+  src: ['sounds/pokeballSound (1).mp3'],
 });
 
 //GAMEOVER SOUND
 let gameOverSound = new Howl({
-  src: ['sounds/gameOverSound.mp3']
+  src: ['sounds/gameOverSound.mp3'],
 });
 
 //FUNCTIONS SECTION
@@ -64,7 +64,7 @@ function randomize() {
   //reference end//
 
   //initiates glow
-  computerArr.forEach(function(colorIndex, time) {
+  computerArr.forEach(function (colorIndex, time) {
     //Dan Fruth helped me with the time variable & wrapping another setTimeout function.
 
     // let color = colorIndex; //target innerText

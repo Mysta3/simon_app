@@ -104,15 +104,15 @@ Opening `index.html` straight from your file system no longer works, because the
 
 ### Useful scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Local dev server with hot reload |
-| `npm run build` | Production build into `dist/` |
+| Command           | What it does                       |
+| ----------------- | ---------------------------------- |
+| `npm run dev`     | Local dev server with hot reload   |
+| `npm run build`   | Production build into `dist/`      |
 | `npm run preview` | Serve the production build locally |
-| `npm run lint` | ESLint (with security rules) |
-| `npm run format` | Prettier formatting |
-| `npm test` | Vitest unit tests |
-| `npm run check` | Everything CI runs, in one command |
+| `npm run lint`    | ESLint (with security rules)       |
+| `npm run format`  | Prettier formatting                |
+| `npm test`        | Vitest unit tests                  |
+| `npm run check`   | Everything CI runs, in one command |
 
 ## Conclusion
 
