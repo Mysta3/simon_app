@@ -3,7 +3,8 @@
 
 game-logic:
   - changed-files:
-      - any-glob-to-any-file: ['script.js', 'src/game*.js', 'src/ui*.js']
+      - any-glob-to-any-file:
+          ['src/game*.js', 'src/main.js', 'src/ui*.js', 'src/random.js']
 
 styles:
   - changed-files:
