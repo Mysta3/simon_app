@@ -17,8 +17,8 @@ export default [
       },
     },
     rules: {
-      // Warn for now; Phase 1 removes the remaining console calls and turns this into an error.
-      'no-console': 'warn',
+      // No console output in shipped code (Phase 1 removed the debug logs that leaked the sequence).
+      'no-console': 'error',
       'no-self-compare': 'error',
       'no-eval': 'error',
       'no-implied-eval': 'error',
