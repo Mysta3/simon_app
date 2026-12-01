@@ -49,4 +49,12 @@ docs:
 
 security:
   - changed-files:
-      - any-glob-to-any-file: ['SECURITY.md', 'eslint.config.js']
+      - any-glob-to-any-file:
+          [
+            'SECURITY.md',
+            'eslint.config.js',
+            'security/**',
+            'src/trusted-types.js',
+            '.github/workflows/codeql.yml',
+            '.github/workflows/dependency-review.yml',
+          ]
