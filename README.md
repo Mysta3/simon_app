@@ -112,7 +112,7 @@ Play it live: https://mysta3.github.io/simon_app/
 Requires Node.js 22 or newer.
 
 1. Clone this repo.
-2. `npm install`
+2. `npm ci` (installs the exact versions pinned in `package-lock.json`)
 3. `npm run dev`, then open the local URL it prints (it ends in `/simon_app/`).
 4. Press How to play to see the rules before you start.
 5. Press Start.
@@ -141,6 +141,8 @@ After the first visit the game works with no connection. When a new version come
 | `npm run lighthouse` | Lighthouse CI scores               |
 | `npm run check`      | Lint, format, unit tests and build |
 
+Before your first `npm run test:e2e`, install the browser Playwright uses: `npx playwright install chromium`. `npm run lighthouse` needs Chrome or Chromium installed; if it can't find it, set `CHROME_PATH` to your browser's path.
+
 ## Testing
 
 - **84 unit tests** (Vitest) for the game engine, audio, saved data, Trusted Types and the CSP.
@@ -150,6 +152,10 @@ After the first visit the game works with no connection. When a new version come
 ## Security
 
 The game is built and shipped following a secure development lifecycle: a strict Content Security Policy with Trusted Types, no third-party code at runtime, pinned dependencies and Actions, and CodeQL, Dependency Review and `npm audit` on every pull request. An OWASP ZAP baseline scan checks the live site after every deploy. See [SECURITY.md](SECURITY.md) for the full list of controls, accepted risks, and how to report a vulnerability. Asset licenses are in [CREDITS.md](CREDITS.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE). That covers my code only. Pokémon itself (the pokeball sound, and the pokeball and Ash pixel icons) belongs to its owners; see [CREDITS.md](CREDITS.md) for every asset and its license.
 
 ## Conclusion
 
