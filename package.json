@@ -1,6 +1,6 @@
 {
   "name": "simon-says",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Simon Says memory game, being converted into an installable PWA.",
   "type": "module",
@@ -15,10 +15,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --passWithNoTests",
-    "check": "npm run lint && npm run format:check && npm run test && npm run build"
+    "check": "npm run lint && npm run format:check && npm run test && npm run build",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
     "eslint": "10.16.0",
     "eslint-plugin-security": "4.2.1",
     "globals": "17.14.0",

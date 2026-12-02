@@ -6,3 +6,8 @@ coverage/
 *.log
 .env
 .env.*
+
+# Test and audit output
+playwright-report/
+test-results/
+.lighthouseci/
