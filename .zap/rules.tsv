@@ -1,4 +1,26 @@
-# zap-baseline rule configuration file
-# One rule per line: <rule id> TAB <IGNORE|INFO|WARN|FAIL> TAB <reason>
-# Unlisted rules use ZAP's default (WARN). Every IGNORE must point to an
-# accepted risk in SECURITY.md. Filled in after triaging the first scan.
+# zap-baseline rule configuration file (triaged 2026-12-01, first scan of v2.0.0)
+# Format: <rule id> TAB <IGNORE|INFO|WARN|FAIL> TAB (<rule name>) TAB <reason>
+#   INFO   = accepted risk: stays visible in every report, never fails the job
+#   IGNORE = false positive for this app
+# Anything not listed stays WARN, so a new kind of finding fails the scan.
+#
+# Scope: only this app. The rest of mysta3.github.io is a different repo.
+*	OUTOFSCOPE	https://mysta3\.github\.io/(?!simon_app(/|$)).*
+#
+# Accepted risks: headers GitHub Pages cannot send (SECURITY.md, Accepted risks)
+10020	INFO	(Missing Anti-clickjacking Header)	Accepted: no sensitive actions to clickjack; needs a response header
+10055	INFO	(CSP: Failure to Define Directive with No Fallback)	Accepted: frame-ancestors is ignored in a meta CSP; same clickjacking risk
+10063	INFO	(Permissions Policy Header Not Set)	Accepted: app requests no device permissions
+90004	INFO	(Cross-Origin-Embedder-Policy Header Missing or Invalid)	Accepted: no cross-origin isolation needed (no SharedArrayBuffer)
+10021	INFO	(X-Content-Type-Options Header Missing)	Accepted: every file has a correct Content-Type and none is user supplied
+10098	INFO	(Cross-Domain Misconfiguration)	Accepted: GitHub Pages sends ACAO * on public files; no credentials or private data
+10015	INFO	(Re-examine Cache-control Directives)	Accepted: public static files; the service worker controls freshness
+#
+# Informational about the hosting CDN
+10049	INFO	(Storable and Cacheable Content)	Informational: public static content is meant to be cached
+10050	INFO	(Retrieved from Cache)	Informational: response served by the GitHub Pages CDN
+#
+# False positives
+10202	IGNORE	(Absence of Anti-CSRF Tokens)	False positive: form method=dialog only closes a dialog; no server, no requests
+10094	IGNORE	(Base64 Disclosure)	False positive: base64 data: image URLs from NES.css and PNG bytes, not secrets
+90005	IGNORE	(Sec-Fetch-Dest Header is Missing)	False positive: describes the scanner's own requests, not the site
