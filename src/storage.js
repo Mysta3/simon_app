@@ -1,9 +1,10 @@
-// Saves the best score and the sound setting between visits. Everything read
-// back is treated as untrusted: anything unexpected falls back to defaults.
+// Saves the best score, sound and colorblind settings between visits.
+// Everything read back is treated as untrusted: anything unexpected falls
+// back to defaults.
 
 const KEY = 'simon-says:v1';
 export const MAX_BEST = 10000;
-const DEFAULTS = Object.freeze({ best: 0, muted: false });
+const DEFAULTS = Object.freeze({ best: 0, muted: false, colorblind: false });
 
 function browserStorage() {
   try {
@@ -20,7 +21,11 @@ export function sanitize(value) {
     value.best <= MAX_BEST
       ? value.best
       : 0;
-  return { best, muted: value?.muted === true };
+  return {
+    best,
+    muted: value?.muted === true,
+    colorblind: value?.colorblind === true,
+  };
 }
 
 export function createStorage(store = browserStorage()) {

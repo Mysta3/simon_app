@@ -2,16 +2,16 @@
 
 Everything the game ships with, where it came from, and its license.
 
-| Asset                                              | Used for                                                 | Source                                                                    | License                                           |
-| -------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------- |
-| NES.css 2.3.0                                      | Buttons, containers, dialogs, character and social icons | [nostalgic-css/NES.css](https://github.com/nostalgic-css/NES.css)         | MIT                                               |
-| Press Start 2P                                     | Titles, buttons, score                                   | [@fontsource/press-start-2p](https://fontsource.org/fonts/press-start-2p) | SIL Open Font License 1.1                         |
-| Pixelify Sans                                      | Instructions and dialog text                             | [@fontsource/pixelify-sans](https://fontsource.org/fonts/pixelify-sans)   | SIL Open Font License 1.1                         |
-| Pixelarticons (`volume-3`, `volume-x`, `download`) | Mute and Install icons, inlined in `index.html`          | [halfmage/pixelarticons](https://github.com/halfmage/pixelarticons)       | MIT (notice below)                                |
-| Color tones and start jingle                       | Gameplay sound                                           | Generated in code (`src/audio.js`)                                        | Part of this project                              |
-| App icons and screenshots                          | Home screen icon, install dialog                         | Made for this project (`public/icons`, `public/screenshots`)              | Part of this project                              |
-| `round-clear.mp3` (pokeball sound)                 | Round cleared                                            | [YouTube clip](https://www.youtube.com/watch?v=nAaKLZF1u2U)               | Pokémon sound, used as a non-commercial fan touch |
-| `game-over.mp3`                                    | Game over                                                | Original source not recorded                                              | Unknown, review before any commercial use         |
+| Asset                                                     | Used for                                                         | Source                                                                    | License                                           |
+| --------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------- |
+| NES.css 2.3.0                                             | Buttons, containers, dialogs, character and social icons         | [nostalgic-css/NES.css](https://github.com/nostalgic-css/NES.css)         | MIT                                               |
+| Press Start 2P                                            | Titles, buttons, score                                           | [@fontsource/press-start-2p](https://fontsource.org/fonts/press-start-2p) | SIL Open Font License 1.1                         |
+| Pixelify Sans                                             | Instructions and dialog text                                     | [@fontsource/pixelify-sans](https://fontsource.org/fonts/pixelify-sans)   | SIL Open Font License 1.1                         |
+| Pixelarticons (`volume-3`, `volume-x`, `download`, `eye`) | Mute, Install and Colorblind mode icons, inlined in `index.html` | [halfmage/pixelarticons](https://github.com/halfmage/pixelarticons)       | MIT (notice below)                                |
+| Color tones and start jingle                              | Gameplay sound                                                   | Generated in code (`src/audio.js`)                                        | Part of this project                              |
+| App icons and screenshots                                 | Home screen icon, install dialog                                 | Made for this project (`public/icons`, `public/screenshots`)              | Part of this project                              |
+| `round-clear.mp3` (pokeball sound)                        | Round cleared                                                    | [YouTube clip](https://www.youtube.com/watch?v=nAaKLZF1u2U)               | Pokémon sound, used as a non-commercial fan touch |
+| `game-over.mp3`                                           | Game over                                                        | Original source not recorded                                              | Unknown, review before any commercial use         |
 
 Pokémon and the pokeball are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc. This is a non-commercial fan project and is not affiliated with or endorsed by them.
 
