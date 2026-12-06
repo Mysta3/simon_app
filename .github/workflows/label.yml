@@ -1,13 +1,15 @@
 # Applies labels to pull requests based on the paths they change.
 # Config: .github/labeler.yml
 #
-# pull_request_target is the trigger the labeler docs recommend. It is safe here
-# because this workflow never checks out or runs code from the pull request;
-# it only reads the list of changed files and writes labels.
+# Uses pull_request, not pull_request_target. GitHub blocks pull_request_target
+# by default in public repos (since 2026-12-02) because it runs with the base
+# repo's token and secrets. Every PR here comes from a branch in this repo, so
+# pull_request can still write labels without that elevated trust. Trade-off:
+# PRs from forks won't get labels (their token is read-only).
 name: Labeler
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions: {}
