@@ -4,9 +4,9 @@
 
 A Simon Says application that is designed to entertain and challenge the user. Made for players that like to test their memory limits while also increasing their memorization ability.
 
-Version 3 turns the game into an installable web app (PWA). You can add it to your home screen, play it offline, and every color has its own 8-bit tone.
+Version 2.0.0 (2026), the third version of the game, turns it into an installable web app (PWA). You can add it to your home screen, play it offline, and every color has its own 8-bit tone.
 
-## Challenges
+## Challenges (2020)
 
 - Breaking Down the big picture into smaller pieces.
 - Lack of planning before hand. (root cause)
@@ -15,7 +15,7 @@ Version 3 turns the game into an installable web app (PWA). You can add it to yo
 - Imposter Syndrome.
 - Focusing on one thing at a time.
 
-## Methods For Resolutions
+## Methods For Resolutions (2020)
 
 - Think about the higher level functioning.
 - Write it out.
@@ -23,7 +23,7 @@ Version 3 turns the game into an installable web app (PWA). You can add it to yo
 - Google for solution.
 - Seek help through peers/TA's.
 
-## What I Learned
+## What I Learned (2020)
 
 - Take the time to plan out first.
 - Put pen to paper.
@@ -48,17 +48,19 @@ Version 3 turns the game into an installable web app (PWA). You can add it to yo
 
 ## Short Demo
 
-#### Version 1
+#### Version 1 (2020)
 
 ![Simon Says v1 Application](https://media.giphy.com/media/UT4YzJMRyxyNImBQ1W/giphy.gif)
 
-#### Version 2
+#### Version 2 (2020)
 
 ![Simon Says v2 Application](https://media.giphy.com/media/locrZRkTY2PnJyjp1a/giphy.gif)
 
-#### Version 3 (PWA)
+#### Version 2.0.0 (2026, PWA)
 
-![Simon Says v3 on desktop](public/screenshots/wide-1280x800.png)
+![Simon Says v2.0.0 on desktop](public/screenshots/wide-1280x800.png)
+
+![Simon Says v2.0.0 on a phone](public/screenshots/narrow-390x844.png)
 
 ## List of Features/ User Stories
 
@@ -77,7 +79,7 @@ Version 3 turns the game into an installable web app (PWA). You can add it to yo
 | [x] Basic Styling        |
 | [x] Colors Light Up      |
 
-#### Version 3
+#### Version 2.0.0 (2026)
 
 - [x] Installable on phones and desktops, works offline
 - [x] A tone for each color, start jingle, mute button
@@ -96,7 +98,7 @@ Players that enjoy a game of memorization & patterns who may want to put their s
   - NES.css Framework
     - https://nostalgic-css.github.io/NES.css/
 - JavaScript (ES modules)
-  - Web Audio API for the tones (replaced Howler.JS in v3)
+  - Web Audio API for the tones (replaced Howler.JS in v2.0.0)
 - Vite and vite-plugin-pwa (Workbox) for the build, manifest and service worker
 - Vitest and Playwright for tests, Lighthouse CI for quality scores
 - ESLint, Prettier, CodeQL, Dependency Review and OWASP ZAP in GitHub Actions
@@ -110,7 +112,7 @@ Play it live: https://mysta3.github.io/simon_app/
 Requires Node.js 22 or newer.
 
 1. Clone this repo.
-2. `npm install`
+2. `npm ci` (installs the exact versions pinned in `package-lock.json`)
 3. `npm run dev`, then open the local URL it prints (it ends in `/simon_app/`).
 4. Press How to play to see the rules before you start.
 5. Press Start.
@@ -139,6 +141,8 @@ After the first visit the game works with no connection. When a new version come
 | `npm run lighthouse` | Lighthouse CI scores               |
 | `npm run check`      | Lint, format, unit tests and build |
 
+Before your first `npm run test:e2e`, install the browser Playwright uses: `npx playwright install chromium`. `npm run lighthouse` needs Chrome or Chromium installed; if it can't find it, set `CHROME_PATH` to your browser's path.
+
 ## Testing
 
 - **84 unit tests** (Vitest) for the game engine, audio, saved data, Trusted Types and the CSP.
@@ -149,6 +153,10 @@ After the first visit the game works with no connection. When a new version come
 
 The game is built and shipped following a secure development lifecycle: a strict Content Security Policy with Trusted Types, no third-party code at runtime, pinned dependencies and Actions, and CodeQL, Dependency Review and `npm audit` on every pull request. An OWASP ZAP baseline scan checks the live site after every deploy. See [SECURITY.md](SECURITY.md) for the full list of controls, accepted risks, and how to report a vulnerability. Asset licenses are in [CREDITS.md](CREDITS.md).
 
+## License
+
+The code is released under the [MIT License](LICENSE). That covers my code only. Pokémon itself (the pokeball sound, and the pokeball and Ash pixel icons) belongs to its owners; see [CREDITS.md](CREDITS.md) for every asset and its license.
+
 ## Conclusion
 
 Thank you to all who helped answer questions & provided guidance.
@@ -157,12 +165,12 @@ Thank you to all who helped answer questions & provided guidance.
 
 - Main Repo: https://github.com/Mysta3/simon_app
 - NES.css framework: https://nostalgic-css.github.io/NES.css/
-- Comparing Arrays: https://www.geeksforgeeks.org/how-to-compare-two-arrays-in-javascript/
-- Randomizing an array's index: https://medium.com/@fyoiza/how-to-randomize-an-array-in-javascript-8505942e452
+- Comparing Arrays (v1 and v2): https://www.geeksforgeeks.org/how-to-compare-two-arrays-in-javascript/
+- Randomizing an array's index (v1 and v2): https://medium.com/@fyoiza/how-to-randomize-an-array-in-javascript-8505942e452
 - Box-shadow: https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow
-- Math method clarification: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random
+- Math method clarification (v1 and v2): https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random
 - Rotations: https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/rotate
-- Page Reload: https://www.w3schools.com/jsref/met_loc_reload.asp
+- Page Reload (v1 and v2): https://www.w3schools.com/jsref/met_loc_reload.asp
 - UpperCasing Ref: https://www.geeksforgeeks.org/how-to-make-first-letter-of-a-string-uppercase-in-javascript/
 - Animation Refs:
   - https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/rotate
