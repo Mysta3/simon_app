@@ -43,6 +43,7 @@ export function initUI(game, sounds, storage) {
     finalBest: document.getElementById('final-best'),
     newBest: document.getElementById('new-best'),
     mute: document.getElementById('mute'),
+    colorblind: document.getElementById('colorblind'),
     toast: document.getElementById('toast'),
     toastText: document.getElementById('toast-text'),
     toastAction: document.getElementById('toast-action'),
@@ -52,6 +53,7 @@ export function initUI(game, sounds, storage) {
   const saved = storage.load();
   game.setBest(saved.best);
   sounds.setMuted(saved.muted);
+  let colorblind = saved.colorblind;
 
   let playbackId = 0;
   let bestBeforeGame = 0;
@@ -153,6 +155,18 @@ export function initUI(game, sounds, storage) {
     renderMute();
   });
 
+  // Colorblind mode: CSS swaps the palette and shows a shape per color.
+  function renderColorblind() {
+    el.body.dataset.colorblind = colorblind ? 'on' : 'off';
+    el.colorblind.setAttribute('aria-pressed', String(colorblind));
+  }
+
+  el.colorblind.addEventListener('click', () => {
+    colorblind = !colorblind;
+    storage.save({ colorblind });
+    renderColorblind();
+  });
+
   let toastTimer = 0;
   let toastActionHandler = null;
 
@@ -198,6 +212,7 @@ export function initUI(game, sounds, storage) {
   });
 
   renderMute();
+  renderColorblind();
   render(game.getState());
   return Object.freeze({ showToast });
 }

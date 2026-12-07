@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { watchPokeball, waitForTurn, tapPads, wrongColor } from './helpers.js';
+import {
+  COLORS,
+  watchPokeball,
+  waitForTurn,
+  tapPads,
+  wrongColor,
+} from './helpers.js';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -83,5 +89,101 @@ test.describe('with reduced motion', () => {
       .locator('.title .nes-ash')
       .evaluate((e) => getComputedStyle(e).animationName);
     expect(name).toBe('none');
+  });
+});
+
+test.describe('colorblind mode', () => {
+  test('is off by default: no shapes, original palette', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('#colorblind')).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    for (const c of COLORS) {
+      await expect(
+        page.locator(`.pad-btn[data-color="${c}"] .shape`)
+      ).toBeHidden();
+    }
+  });
+
+  test('puts a shape on every pad button and stays WCAG AA', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const greenBefore = await page
+      .locator('.pad-btn[data-color="green"]')
+      .evaluate((e) => getComputedStyle(e).backgroundColor);
+    await page.click('#colorblind');
+    await expect(page.locator('#colorblind')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    for (const c of COLORS) {
+      await expect(
+        page.locator(`.pad-btn[data-color="${c}"] .shape`)
+      ).toBeVisible();
+      // the label stays, so the button's accessible name doesn't change
+      await expect(
+        page.getByRole('button', { name: new RegExp(`^${c}$`, 'i') })
+      ).toBeVisible();
+    }
+    const greenAfter = await page
+      .locator('.pad-btn[data-color="green"]')
+      .evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(greenAfter).not.toBe(greenBefore); // colorblind-safe palette applied
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(WCAG)
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  });
+
+  test('the pokeball shows the matching shape for every color it plays', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.click('#colorblind');
+    // Record which shape is visible each time the pokeball lights up
+    await page.evaluate(() => {
+      window.__shapes = [];
+      const cube = document.getElementById('cube');
+      new MutationObserver(() => {
+        const lit = cube.dataset.lit;
+        if (!lit) return;
+        const visible = (e) => getComputedStyle(e).display !== 'none';
+        window.__shapes.push({
+          lit,
+          shown: [...cube.querySelectorAll('.cube-shape')]
+            .filter(visible)
+            .map((e) => e.dataset.shape),
+          pokeball: visible(cube.querySelector('.nes-pokeball')),
+          height: cube.getBoundingClientRect().height,
+        });
+      }).observe(cube, { attributes: true, attributeFilter: ['data-lit'] });
+    });
+    const box = await page.locator('#cube').boundingBox();
+    await watchPokeball(page);
+    await page.click('#start');
+    const seq = await waitForTurn(page);
+    await tapPads(page, seq);
+    await waitForTurn(page);
+    const shapes = await page.evaluate(() => window.__shapes);
+    expect(shapes.length).toBeGreaterThanOrEqual(3); // rounds 1 and 2
+    for (const { lit, shown, pokeball, height } of shapes) {
+      expect(shown).toEqual([lit]);
+      expect(pokeball).toBe(false);
+      // the shape must not resize the pokeball box and push the pad around
+      expect(height).toBeCloseTo(box.height, 0);
+    }
+  });
+
+  test('turning it off again hides the shapes', async ({ page }) => {
+    await page.goto('./');
+    await page.click('#colorblind');
+    await page.click('#colorblind');
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-colorblind',
+      'off'
+    );
+    await expect(page.locator('.pad-btn .shape').first()).toBeHidden();
   });
 });

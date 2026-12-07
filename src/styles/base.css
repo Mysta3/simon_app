@@ -38,6 +38,18 @@
   --font-read: 'Pixelify Sans', 'Press Start 2P', ui-monospace, monospace;
 }
 
+/* Colorblind mode: green and orange are nearly the same color for people
+   with red-green colorblindness (protanopia, deuteranopia). These swaps,
+   still from the NES set, pull them apart in lightness and hue. Checked with
+   a color-vision simulation; text contrast still passes WCAG AA. Shapes on
+   the pad and the pokeball carry the meaning, so color is never the only cue. */
+[data-colorblind='on'] {
+  --pad-green: #004058;
+  --pad-green-lit: #58f898;
+  --pad-green-shade: #002838;
+  --pad-orange-lit: #f8b800;
+}
+
 *,
 *::before,
 *::after {
@@ -120,4 +132,12 @@ button {
   body::after {
     display: none;
   }
+}
+
+/* Holds the shape symbols; never shown itself */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }

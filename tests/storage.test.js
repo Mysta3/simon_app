@@ -17,21 +17,32 @@ describe('storage', () => {
     expect(createStorage(memoryStore()).load()).toEqual({
       best: 0,
       muted: false,
+      colorblind: false,
     });
   });
 
-  it('saves and loads the best score and mute setting', () => {
+  it('saves and loads the best score, mute and colorblind settings', () => {
     const store = memoryStore();
     const storage = createStorage(store);
     storage.save({ best: 12 });
     storage.save({ muted: true });
-    expect(storage.load()).toEqual({ best: 12, muted: true });
-    expect(JSON.parse(store.raw(KEY))).toEqual({ best: 12, muted: true });
+    storage.save({ colorblind: true });
+    const expected = { best: 12, muted: true, colorblind: true };
+    expect(storage.load()).toEqual(expected);
+    expect(JSON.parse(store.raw(KEY))).toEqual(expected);
+  });
+
+  it('loads data saved before colorblind mode existed', () => {
+    const storage = createStorage(
+      memoryStore({ [KEY]: '{"best":7,"muted":true}' })
+    );
+    expect(storage.load()).toEqual({ best: 7, muted: true, colorblind: false });
   });
 
   it.each([
     ['not json', '{oops'],
-    ['wrong types', '{"best":"99","muted":"yes"}'],
+    ['wrong types', '{"best":"99","muted":"yes","colorblind":"yes"}'],
+    ['truthy but not true', '{"colorblind":1}'],
     ['negative', '{"best":-5}'],
     ['too large', `{"best":${MAX_BEST + 1}}`],
     ['fraction', '{"best":3.5}'],
@@ -44,6 +55,7 @@ describe('storage', () => {
     expect(loaded.best).toBeGreaterThanOrEqual(0);
     expect(loaded.best).toBeLessThanOrEqual(MAX_BEST);
     expect(typeof loaded.muted).toBe('boolean');
+    expect(loaded.colorblind).toBe(false);
     expect({}.best).toBeUndefined();
   });
 
@@ -58,15 +70,26 @@ describe('storage', () => {
     };
     for (const store of [null, throwing]) {
       const storage = createStorage(store);
-      expect(storage.load()).toEqual({ best: 0, muted: false });
-      expect(storage.save({ best: 3 })).toEqual({ best: 3, muted: false });
+      expect(storage.load()).toEqual({
+        best: 0,
+        muted: false,
+        colorblind: false,
+      });
+      expect(storage.save({ best: 3 })).toEqual({
+        best: 3,
+        muted: false,
+        colorblind: false,
+      });
     }
   });
 
   it('sanitize only keeps known fields', () => {
-    expect(sanitize({ best: 4, muted: true, extra: 'x' })).toEqual({
+    expect(
+      sanitize({ best: 4, muted: true, colorblind: true, extra: 'x' })
+    ).toEqual({
       best: 4,
       muted: true,
+      colorblind: true,
     });
   });
 });

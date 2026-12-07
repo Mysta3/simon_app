@@ -88,7 +88,9 @@ test('clicking empty areas or the pad gap never reloads or errors', async ({
   expect(problems).toEqual([]);
 });
 
-test('best score and mute setting survive a reload', async ({ page }) => {
+test('best score, mute and colorblind settings survive a reload', async ({
+  page,
+}) => {
   await page.click('#start');
   let seq = await waitForTurn(page);
   await tapPads(page, seq);
@@ -96,19 +98,29 @@ test('best score and mute setting survive a reload', async ({ page }) => {
   await page.click(`.pad-btn[data-color="${wrongColor(seq[0])}"]`);
   await page.keyboard.press('Escape');
   await page.click('#mute');
+  await page.click('#colorblind');
   await page.reload();
   await expect(page.locator('#best')).toHaveText('1');
   await expect(page.locator('#mute')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#colorblind')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await expect(page.locator('body')).toHaveAttribute('data-colorblind', 'on');
 });
 
 test('tampered saved data falls back to safe defaults', async ({ page }) => {
   await page.evaluate(() =>
     localStorage.setItem(
       'simon-says:v1',
-      '{"best":"<img src=x onerror=alert(1)>","muted":"yes"}'
+      '{"best":"<img src=x onerror=alert(1)>","muted":"yes","colorblind":"yes"}'
     )
   );
   await page.reload();
   await expect(page.locator('#best')).toHaveText('0');
   await expect(page.locator('#mute')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#colorblind')).toHaveAttribute(
+    'aria-pressed',
+    'false'
+  );
 });

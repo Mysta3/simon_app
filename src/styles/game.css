@@ -40,6 +40,19 @@
   color: var(--muted);
 }
 
+/* Narrow phones: tighter score bar so Score, Best and the buttons share a row */
+@media (max-width: 400px) {
+  .hud {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 340px) {
+  .hud {
+    gap: var(--space-2);
+  }
+}
+
 .hud-value {
   color: var(--nes-warning);
 }
@@ -69,11 +82,31 @@
 
 .cube[data-lit] {
   background-color: var(--lit);
+  color: var(--ink);
   /* hard, stepped rings instead of a soft blur */
   box-shadow:
     0 0 0 6px var(--lit),
     0 0 0 12px var(--bg),
     0 0 0 18px var(--lit);
+}
+
+/* Colorblind mode: the pokeball shows the lit color's shape */
+.cube-shape {
+  display: none;
+  width: 60%;
+  height: auto;
+  aspect-ratio: 1; /* an SVG without a size would stretch the box */
+}
+
+[data-colorblind='on'] .cube[data-lit] .nes-pokeball {
+  display: none;
+}
+
+[data-colorblind='on'] .cube[data-lit='black'] [data-shape='black'],
+[data-colorblind='on'] .cube[data-lit='green'] [data-shape='green'],
+[data-colorblind='on'] .cube[data-lit='orange'] [data-shape='orange'],
+[data-colorblind='on'] .cube[data-lit='purple'] [data-shape='purple'] {
+  display: block;
 }
 
 /* Color pad */
@@ -90,6 +123,11 @@
   width: 100%;
   height: 100%;
   padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   color: var(--text);
   background-color: var(--base);
   font-size: clamp(0.625rem, 2.8vw, 1rem);
@@ -97,6 +135,23 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Pad shapes only show in colorblind mode */
+.pad-btn .shape {
+  display: none;
+  width: clamp(24px, 9vw, 48px);
+  height: clamp(24px, 9vw, 48px);
+  flex: none;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+[data-colorblind='on'] .pad-btn .shape {
+  display: block;
+}
+
+.pad-btn.nes-btn[data-lit] .shape {
+  filter: none;
 }
 
 .pad-btn.nes-btn::after {
@@ -247,7 +302,7 @@
   display: none;
 }
 
-#mute[aria-pressed='true'] {
+.hud-btn.nes-btn[aria-pressed='true'] {
   color: var(--ink);
   background-color: var(--muted);
 }
