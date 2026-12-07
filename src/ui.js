@@ -4,7 +4,7 @@ const STATUS_TEXT = new Map([
   [STATES.IDLE, 'Press Start to play'],
   [STATES.SHOWING, 'Watch the pokeball...'],
   [STATES.AWAITING_INPUT, 'Your turn!'],
-  [STATES.GAME_OVER, 'Game over'],
+  [STATES.GAME_OVER, 'Game over. Press Start'],
 ]);
 
 const label = (color) => color.charAt(0).toUpperCase() + color.slice(1);
@@ -104,7 +104,7 @@ export function initUI(game, sounds, storage) {
     el.finalBest.textContent = String(best);
     el.newBest.hidden = !(score > 0 && score > bestBeforeGame);
     el.gameOver.showModal();
-    // A tap's mousedown can pull focus back out of the dialog; put it on Play again.
+    // A tap's mousedown can pull focus back out of the dialog; put it on OK.
     requestAnimationFrame(() =>
       el.gameOver.querySelector('[autofocus]')?.focus()
     );
@@ -200,10 +200,9 @@ export function initUI(game, sounds, storage) {
 
   el.start.addEventListener('click', startGame);
   el.help.addEventListener('click', () => el.instructions.showModal());
-  el.gameOver.addEventListener('close', () => {
-    if (el.gameOver.returnValue === 'again') startGame();
-    el.gameOver.returnValue = '';
-  });
+  // Closing Game Over (OK or Escape) never starts a game by itself. Focus goes
+  // to Start so keyboard players are one Enter away from a new game.
+  el.gameOver.addEventListener('close', () => el.start.focus());
 
   game.subscribe((type, snapshot) => {
     render(snapshot);
