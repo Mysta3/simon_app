@@ -117,7 +117,7 @@ Requires Node.js 22 or newer.
 3. `npm run dev`, then open the local URL it prints (it ends in `/simon_app/`).
 4. Press How to play to see the rules before you start.
 5. Press Start.
-6. Game Over? Press Play again to restart the game.
+6. Game Over? Press OK, then Start to play again.
 
 Opening `index.html` straight from your file system no longer works, because the game script now loads as a module through the dev server.
 

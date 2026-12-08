@@ -40,7 +40,7 @@ test('taps during playback are ignored', async ({ page }) => {
   expect(await waitForTurn(page)).toHaveLength(2);
 });
 
-test('the first wrong tap ends the game, and Play again restarts in place', async ({
+test('the first wrong tap ends the game, and only Start begins a new one', async ({
   page,
 }) => {
   await page.evaluate(() => (window.__marker = 'same-page'));
@@ -53,10 +53,18 @@ test('the first wrong tap ends the game, and Play again restarts in place', asyn
   await expect(dialog).toBeVisible();
   await expect(page.locator('#final-score')).toHaveText('1');
   await expect(page.locator('#new-best')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Play again' })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: 'OK' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
-  expect(await state(page)).toBe('showing');
+  // Closing the dialog must not start a game, even a moment later
+  await page.waitForTimeout(500);
+  expect(await state(page)).toBe('gameOver');
+  await expect(page.locator('#status')).toHaveText('Game over. Press Start');
+  await expect(page.locator('#start')).toBeFocused();
+  await page.keyboard.press('Enter');
+  // A new game starts in place (no reload). Poll: the state changes in a
+  // later task than the key press.
+  await expect.poll(() => state(page)).toBe('showing');
   expect(await page.evaluate(() => window.__marker)).toBe('same-page');
 });
 
