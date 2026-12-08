@@ -46,8 +46,10 @@ describe('music', () => {
     }
   });
 
-  it('sits well under the game while playing', () => {
-    expect(MUSIC_LEVELS.get('game')).toBeLessThan(MUSIC_LEVELS.get('menu') / 3);
+  it('ducks while playing but stays audible (about -7 dB, not silent)', () => {
+    const ratio = MUSIC_LEVELS.get('game') / MUSIC_LEVELS.get('menu');
+    expect(ratio).toBeGreaterThan(0.3); // not "stopped"
+    expect(ratio).toBeLessThan(0.6); // a real duck
   });
 
   it('renders nothing without Web Audio', async () => {
