@@ -7,8 +7,8 @@ import {
   TONES,
 } from './helpers.js';
 
-const MENU = 0.7; // MUSIC_LEVELS in src/music.js
-const GAME = 0.18;
+const MENU = 1.5; // MUSIC_LEVELS in src/music.js
+const GAME = 0.65;
 
 // Record every oscillator the game starts live, the background music loop and
 // its volume changes, and fake Safari's audioSession API.
@@ -37,6 +37,17 @@ test.beforeEach(async ({ page }) => {
       const node = createGain.apply(this, args);
       if (!(this instanceof OfflineAudioContext)) live.add(node.gain);
       return node;
+    };
+    // Listen to what actually reaches the speakers
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (dest, ...rest) {
+      const ctx = this.context;
+      if (dest === ctx.destination && !(ctx instanceof OfflineAudioContext)) {
+        ctx.__analyser ??= ctx.createAnalyser();
+        window.__analyser = ctx.__analyser;
+        connect.call(this, ctx.__analyser);
+      }
+      return connect.call(this, dest, ...rest);
     };
     const target = AudioParam.prototype.setTargetAtTime;
     AudioParam.prototype.setTargetAtTime = function (value, ...rest) {
@@ -112,4 +123,40 @@ test('music drops while playing and comes back after Game Over', async ({
   await page.click(`.pad-btn[data-color="${wrongColor(seq[0])}"]`);
   await expect.poll(() => lastLevel(page)).toBe(MENU);
   expect((await music(page)).loops).toHaveLength(1); // never starts twice
+});
+
+/**
+ * Average loudness reaching the speakers over 4 seconds. Shorter windows
+ * swing a lot depending on which part of the song they catch.
+ */
+const loudness = (page) =>
+  page.evaluate(async () => {
+    const data = new Float32Array(2048);
+    const reads = 40;
+    let total = 0;
+    for (let i = 0; i < reads; i += 1) {
+      window.__analyser.getFloatTimeDomainData(data);
+      total += Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return total / reads;
+  });
+
+test('music keeps playing during a game, just quieter', async ({ page }) => {
+  test.slow(); // two 4-second listening windows
+  await page.click('#help');
+  await expect.poll(() => lastLevel(page)).toBe(MENU);
+  await page.waitForTimeout(3000); // fade in
+  const menu = await loudness(page);
+  await page.keyboard.press('Escape');
+  await page.click('#start');
+  await waitForTurn(page); // the sequence has played; only music is left
+  await page.waitForTimeout(1500); // duck settles
+  const game = await loudness(page);
+  // Measured around 0.053 on the menu and 0.020 in a game (about -8 dB).
+  // The old, too-quiet level measured about 0.006: effectively stopped.
+  expect(menu).toBeGreaterThan(0.025);
+  expect(game).toBeGreaterThan(0.012); // still clearly playing
+  expect(game).toBeGreaterThan(menu * 0.25);
+  expect(game).toBeLessThan(menu * 0.7); // but ducked
 });

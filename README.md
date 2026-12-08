@@ -148,7 +148,7 @@ Before your first `npm run test:e2e`, install the browser Playwright uses: `npx 
 ## Testing
 
 - **97 unit tests** (Vitest) for the game engine, audio, music, saved data, Trusted Types and the CSP.
-- **89 end-to-end tests** (Playwright, desktop and mobile Chrome) that play the game, check the layout and accessibility (axe), go offline, walk through an update, and try 15 kinds of attacks against the page to prove the security controls block them.
+- **91 end-to-end tests** (Playwright, desktop and mobile Chrome) that play the game, check the layout and accessibility (axe), go offline, walk through an update, and try 15 kinds of attacks against the page to prove the security controls block them.
 - **Lighthouse:** 100 performance, 100 accessibility, 100 best practices and 100 SEO on the production build (mobile).
 
 ## Security

@@ -111,10 +111,14 @@ export const beatSeconds = () => 60 / SONG.bpm;
 export const loopBeats = () => SONG.bars * 4;
 export const loopSeconds = () => loopBeats() * beatSeconds();
 
-/** How loud the music sits under the game: full on menus, low while playing. */
+/**
+ * How loud the music sits under the game's master volume. Menu is about 10 dB
+ * under the color tones; in a game it ducks about 7 dB more, so it keeps
+ * playing in the background while the tones stand out.
+ */
 export const MUSIC_LEVELS = new Map([
-  ['menu', 0.7],
-  ['game', 0.18],
+  ['menu', 1.5],
+  ['game', 0.65],
 ]);
 
 /** Small seeded random numbers so the rain sounds the same on every visit. */
