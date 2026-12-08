@@ -7,6 +7,10 @@ const STATUS_TEXT = new Map([
   [STATES.GAME_OVER, 'Game over. Press Start'],
 ]);
 
+// Browsers only allow sound after the player interacts with the page, so the
+// background music starts on the first tap, click or key press anywhere.
+const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'];
+
 const label = (color) => color.charAt(0).toUpperCase() + color.slice(1);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -75,8 +79,9 @@ export function initUI(game, sounds, storage) {
       'aria-disabled',
       String(state !== STATES.AWAITING_INPUT)
     );
-    el.start.hidden =
-      state === STATES.SHOWING || state === STATES.AWAITING_INPUT;
+    const playing = state === STATES.SHOWING || state === STATES.AWAITING_INPUT;
+    el.start.hidden = playing;
+    sounds.setMusicLevel(playing ? 'game' : 'menu');
   }
 
   async function playSequence(sequence, round) {
@@ -209,6 +214,23 @@ export function initUI(game, sounds, storage) {
     if (type === 'roundStart') playSequence(snapshot.sequence, snapshot.round);
     if (type === 'gameOver') showGameOver(snapshot);
   });
+
+  function startMusic() {
+    if (!sounds.unlock()) return; // no Web Audio: keep the game silent
+    sounds.startMusic();
+    // iPhone may ignore the first touch; keep listening until sound is on
+    if (!sounds.isRunning()) return;
+    for (const type of GESTURES) {
+      document.removeEventListener(type, startMusic, true);
+    }
+  }
+  for (const type of GESTURES) {
+    document.addEventListener(type, startMusic, true);
+  }
+  // No music from a tab or app in the background
+  document.addEventListener('visibilitychange', () =>
+    sounds.setPaused(document.hidden)
+  );
 
   renderMute();
   renderColorblind();

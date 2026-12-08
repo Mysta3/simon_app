@@ -43,7 +43,12 @@ describe('audio', () => {
       audio.intro();
       audio.roundClear();
       audio.gameOver();
+      audio.startMusic();
+      audio.setMusicLevel('game');
+      audio.setPaused(true);
+      audio.setPaused(false);
     }).not.toThrow();
+    expect(audio.isRunning()).toBe(false);
     expect(audio.unlock()).toBe(false); // Node has no AudioContext
     audio.setMuted(true);
     expect(audio.isMuted()).toBe(true);

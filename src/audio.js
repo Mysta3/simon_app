@@ -1,5 +1,9 @@
 // All sound in the game. Tones are generated as square waves, the way the
 // NES pulse channels sound, so there are no audio files to license for them.
+// The background music lives in music.js and plays through the same master
+// volume, so Mute covers it too.
+
+import { createMusic } from './music.js';
 
 /** Pitches modeled on the classic Simon spread, low to high (Hz). */
 const TONES = new Map([
@@ -52,6 +56,8 @@ export function createAudio({ baseUrl = import.meta.env.BASE_URL } = {}) {
   let ctx = null;
   let master = null;
   let muted = false;
+  let music = null;
+  let musicLevel = 'menu';
   const buffers = new Map();
 
   async function loadSamples() {
@@ -76,6 +82,8 @@ export function createAudio({ baseUrl = import.meta.env.BASE_URL } = {}) {
       master = ctx.createGain();
       master.gain.value = muted ? 0 : VOLUME;
       master.connect(ctx.destination);
+      music = createMusic(ctx, master);
+      music.setLevel(musicLevel);
       loadSamples();
     }
     if (ctx.state === 'suspended') ctx.resume();
@@ -125,6 +133,23 @@ export function createAudio({ baseUrl = import.meta.env.BASE_URL } = {}) {
     },
     roundClear: () => sample('roundClear'),
     gameOver: () => sample('gameOver'),
+    /** True once the browser actually lets sound play. */
+    isRunning: () => ctx?.state === 'running',
+    /** Starts the background loop (once). Call after unlock(). */
+    startMusic() {
+      music?.start();
+    },
+    /** 'menu' (full) or 'game' (low, so the color tones stand out). */
+    setMusicLevel(level) {
+      musicLevel = level;
+      music?.setLevel(level);
+    },
+    /** Pause all sound while the app is in the background. */
+    setPaused(paused) {
+      if (!ctx) return;
+      if (paused) ctx.suspend();
+      else ctx.resume();
+    },
     setMuted(value) {
       muted = value === true;
       if (master) master.gain.value = muted ? 0 : VOLUME;
