@@ -6,7 +6,7 @@ const KEY = 'simon-says:v1';
 export const MAX_BEST = 10000;
 const DEFAULTS = Object.freeze({ best: 0, muted: false, colorblind: false });
 
-function browserStorage() {
+export function browserStorage() {
   try {
     return globalThis.localStorage ?? null;
   } catch {

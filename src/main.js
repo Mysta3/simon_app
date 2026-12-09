@@ -11,6 +11,7 @@ import { installDefaultPolicy } from './trusted-types.js';
 import { createGame } from './game.js';
 import { createAudio } from './audio.js';
 import { createStorage } from './storage.js';
+import { createScores } from './scores.js';
 import { initUI } from './ui.js';
 import {
   initServiceWorker,
@@ -21,7 +22,7 @@ import {
 // Must run before anything touches a Trusted Types sink (service worker registration)
 installDefaultPolicy();
 
-const ui = initUI(createGame(), createAudio(), createStorage());
+const ui = initUI(createGame(), createAudio(), createStorage(), createScores());
 
 initInstallButton(document.getElementById('install'));
 document.getElementById('ios-install-hint').hidden =

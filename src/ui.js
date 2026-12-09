@@ -1,4 +1,5 @@
 import { STATES } from './game.js';
+import { createScores } from './scores.js';
 
 const STATUS_TEXT = new Map([
   [STATES.IDLE, 'Press Start to play'],
@@ -12,6 +13,15 @@ const STATUS_TEXT = new Map([
 const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'];
 
 const label = (color) => color.charAt(0).toUpperCase() + color.slice(1);
+/** '2026-12-08' -> 'Dec 8' in the player's own language. */
+function formatDate(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Playback gets a little faster each round, down to a floor. */
@@ -29,8 +39,9 @@ export function playbackTiming(round) {
  * @param {ReturnType<import('./game.js').createGame>} game
  * @param {ReturnType<import('./audio.js').createAudio>} sounds
  * @param {ReturnType<import('./storage.js').createStorage>} storage
+ * @param {ReturnType<import('./scores.js').createScores>} scores
  */
-export function initUI(game, sounds, storage) {
+export function initUI(game, sounds, storage, scores = createScores()) {
   const el = {
     body: document.body,
     score: document.getElementById('score'),
@@ -46,6 +57,16 @@ export function initUI(game, sounds, storage) {
     finalScore: document.getElementById('final-score'),
     finalBest: document.getElementById('final-best'),
     newBest: document.getElementById('new-best'),
+    gameOverForm: document.getElementById('game-over-form'),
+    gameOverOk: document.getElementById('game-over-ok'),
+    nameEntry: document.getElementById('name-entry'),
+    highScorePlace: document.getElementById('high-score-place'),
+    playerName: document.getElementById('player-name'),
+    nameError: document.getElementById('name-error'),
+    scoresButton: document.getElementById('scores-btn'),
+    scores: document.getElementById('scores'),
+    scoreList: document.getElementById('score-list'),
+    scoresEmpty: document.getElementById('scores-empty'),
     mute: document.getElementById('mute'),
     colorblind: document.getElementById('colorblind'),
     toast: document.getElementById('toast'),
@@ -61,6 +82,8 @@ export function initUI(game, sounds, storage) {
 
   let playbackId = 0;
   let bestBeforeGame = 0;
+  let pendingScore = 0; // a top 5 score waiting for a name
+  let newPlace = 0; // where the last saved score landed, to highlight it
 
   function light(element, color, ms) {
     element.dataset.lit = color;
@@ -108,11 +131,75 @@ export function initUI(game, sounds, storage) {
     el.finalScore.textContent = String(score);
     el.finalBest.textContent = String(best);
     el.newBest.hidden = !(score > 0 && score > bestBeforeGame);
+    const place = scores.placeFor(score);
+    pendingScore = place ? score : 0;
+    el.nameEntry.hidden = !place;
+    el.gameOverOk.textContent = place ? 'Save' : 'OK';
+    if (place) {
+      el.highScorePlace.textContent = `High score! #${place}`;
+      el.playerName.value = scores.lastName();
+      clearNameError();
+    }
     el.gameOver.showModal();
-    // A tap's mousedown can pull focus back out of the dialog; put it on OK.
-    requestAnimationFrame(() =>
-      el.gameOver.querySelector('[autofocus]')?.focus()
-    );
+    // A tap's mousedown can pull focus back out of the dialog; put it back.
+    requestAnimationFrame(() => {
+      if (!place) return el.gameOverOk.focus();
+      el.playerName.focus();
+      el.playerName.select();
+    });
+  }
+
+  function showNameError(message) {
+    el.nameError.textContent = message;
+    el.nameError.hidden = false;
+    el.playerName.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearNameError() {
+    el.nameError.textContent = '';
+    el.nameError.hidden = true;
+    el.playerName.removeAttribute('aria-invalid');
+  }
+
+  function saveScore(name) {
+    const result = scores.add(pendingScore, name);
+    if (result.error) return result;
+    pendingScore = 0;
+    newPlace = result.place;
+    return result;
+  }
+
+  /** Builds the list with DOM text only: names are player input. */
+  function renderScores() {
+    const list = scores.list();
+    const rows = list.map((entry, index) => {
+      const row = document.createElement('li');
+      row.className = 'score-row';
+      if (index + 1 === newPlace) {
+        row.classList.add('is-new');
+        row.setAttribute('aria-current', 'true');
+      }
+      for (const [part, text] of [
+        ['score-name', entry.name],
+        ['score-points', String(entry.score)],
+        ['score-date', formatDate(entry.date)],
+      ]) {
+        const cell = document.createElement('span');
+        cell.className = part;
+        cell.textContent = text;
+        row.append(cell);
+      }
+      return row;
+    });
+    el.scoreList.replaceChildren(...rows);
+    el.scoreList.hidden = list.length === 0;
+    el.scoresEmpty.hidden = list.length > 0;
+  }
+
+  function showScores() {
+    renderScores();
+    newPlace = 0;
+    el.scores.showModal();
   }
 
   function startGame() {
@@ -205,9 +292,28 @@ export function initUI(game, sounds, storage) {
 
   el.start.addEventListener('click', startGame);
   el.help.addEventListener('click', () => el.instructions.showModal());
-  // Closing Game Over (OK or Escape) never starts a game by itself. Focus goes
-  // to Start so keyboard players are one Enter away from a new game.
-  el.gameOver.addEventListener('close', () => el.start.focus());
+  el.playerName.addEventListener('input', clearNameError);
+  // Save (or Enter in the name box) checks the name before the dialog closes
+  el.gameOverForm.addEventListener('submit', (event) => {
+    if (!pendingScore) return;
+    const result = saveScore(el.playerName.value);
+    if (!result.error) return;
+    event.preventDefault(); // keep the dialog open
+    showNameError(result.error);
+    el.playerName.focus();
+  });
+  // Closing Game Over never starts a game by itself. A top 5 score closed
+  // with Escape still counts, under the last name used (or "Player").
+  el.gameOver.addEventListener('close', () => {
+    if (pendingScore) saveScore(scores.lastName());
+    if (newPlace)
+      showScores(); // show where the new score landed
+    else el.start.focus(); // one Enter away from a new game
+  });
+  el.scoresButton.addEventListener('click', showScores);
+  el.scores.addEventListener('close', () => {
+    if (game.getState().state === STATES.GAME_OVER) el.start.focus();
+  });
 
   game.subscribe((type, snapshot) => {
     render(snapshot);
