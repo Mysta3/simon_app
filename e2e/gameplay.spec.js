@@ -53,9 +53,12 @@ test('the first wrong tap ends the game, and only Start begins a new one', async
   await expect(dialog).toBeVisible();
   await expect(page.locator('#final-score')).toHaveText('1');
   await expect(page.locator('#new-best')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'OK' })).toBeFocused();
-  await page.keyboard.press('Enter');
+  // A first score of 1 makes the top 5: the name box has focus
+  await expect(page.locator('#player-name')).toBeFocused();
+  await page.keyboard.press('Enter'); // blank name saves as "Player"
   await expect(dialog).toBeHidden();
+  await expect(page.locator('#scores')).toBeVisible();
+  await page.keyboard.press('Escape');
   // Closing the dialog must not start a game, even a moment later
   await page.waitForTimeout(500);
   expect(await state(page)).toBe('gameOver');
@@ -104,7 +107,9 @@ test('best score, mute and colorblind settings survive a reload', async ({
   await tapPads(page, seq);
   seq = await waitForTurn(page);
   await page.click(`.pad-btn[data-color="${wrongColor(seq[0])}"]`);
-  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape'); // Game Over
+  await expect(page.locator('#scores')).toBeVisible(); // opens a task later
+  await page.keyboard.press('Escape'); // High scores
   await page.click('#mute');
   await page.click('#colorblind');
   await page.reload();

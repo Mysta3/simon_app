@@ -85,6 +85,7 @@ Version 2.0.0 (2026), the third version of the game, turns it into an installabl
 - [x] A tone for each color, start jingle, mute button
 - [x] Chill lo-fi background music with rain (made in code), turned down while you play
 - [x] Best score saved between visits
+- [x] Top 5 high scores with player names (up to 12 characters), saved on the device
 - [x] Playable with a keyboard and a screen reader
 - [x] Colorblind mode: every color gets its own shape, plus a palette that keeps green and orange apart
 - [x] Fails on the first wrong tap (classic Simon rules)
@@ -147,8 +148,8 @@ Before your first `npm run test:e2e`, install the browser Playwright uses: `npx 
 
 ## Testing
 
-- **97 unit tests** (Vitest) for the game engine, audio, music, saved data, Trusted Types and the CSP.
-- **91 end-to-end tests** (Playwright, desktop and mobile Chrome) that play the game, check the layout and accessibility (axe), go offline, walk through an update, and try 15 kinds of attacks against the page to prove the security controls block them.
+- **147 unit tests** (Vitest) for the game engine, audio, music, high scores (including hostile names and tampered saves), saved data, Trusted Types and the CSP.
+- **105 end-to-end tests** (Playwright, desktop and mobile Chrome) that play the game, check the layout and accessibility (axe), go offline, walk through an update, and try 15 kinds of attacks against the page to prove the security controls block them.
 - **Lighthouse:** 100 performance, 100 accessibility, 100 best practices and 100 SEO on the production build (mobile).
 
 ## Security

@@ -49,7 +49,9 @@ test('normal play causes zero CSP or Trusted Types violations', async ({
   await tapPads(page, seq);
   seq = await waitForTurn(page);
   await page.click(`.pad-btn[data-color="${wrongColor(seq[0])}"]`);
-  await page.keyboard.press('Enter'); // OK on Game Over: dialog form submit
+  await page.keyboard.press('Enter'); // Save on Game Over: dialog form submit
+  await expect(page.locator('#scores')).toBeVisible(); // opens a task later
+  await page.keyboard.press('Escape'); // close High scores
   await page.click('#help');
   await page.keyboard.press('Escape');
   await page.click('#mute');

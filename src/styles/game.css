@@ -201,6 +201,19 @@
   font-size: 0.875rem;
 }
 
+/* Narrow phones: Start, How to play and the trophy share one row, so the
+   pad stays on screen */
+@media (max-width: 400px) {
+  .controls {
+    gap: var(--space-2);
+  }
+
+  .controls .nes-btn {
+    margin: 0; /* NES.css adds 4px each side; the gap spaces them instead */
+    font-size: 0.75rem;
+  }
+}
+
 /* Dialogs */
 .nes-dialog {
   max-width: min(92vw, 520px);
@@ -347,4 +360,85 @@
   min-height: 44px;
   padding: var(--space-1);
   justify-content: center;
+}
+
+/* High scores: name entry on Game Over */
+.name-entry {
+  margin-top: var(--space-3);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 0.75rem;
+}
+
+/* 18px text: iPhone zooms into inputs under 16px */
+.name-entry .nes-input {
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+}
+
+.field-hint,
+.field-error {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-read);
+  font-size: 1rem;
+}
+
+.field-hint {
+  color: var(--muted);
+}
+
+.field-error {
+  color: var(--nes-error);
+}
+
+/* High scores list */
+.score-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+}
+
+.score-row {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-1) var(--space-2);
+}
+
+.score-row::before {
+  counter-increment: rank;
+  content: counter(rank);
+  color: var(--nes-warning);
+}
+
+.score-name {
+  overflow-wrap: anywhere;
+}
+
+.score-points {
+  color: var(--nes-warning);
+  text-align: right;
+}
+
+.score-date {
+  color: var(--muted);
+}
+
+/* The score that was just saved */
+.score-row.is-new {
+  color: var(--ink);
+  background-color: var(--nes-warning);
+}
+
+.score-row.is-new .score-points,
+.score-row.is-new .score-date,
+.score-row.is-new::before {
+  color: var(--ink);
 }
